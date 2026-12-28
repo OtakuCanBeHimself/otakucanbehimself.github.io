@@ -1,14 +1,14 @@
 'use strict';
 // Public salt, index ID and authenticated, encrypted data key.
-const settings = {"salt":[133,188,96,154,111,63,59,132,221,32,77,195,132,247,93,233,192,74,56,186,69,232,219,238,189,61,208,114,118,65,218,154],"iterations":600000,"id":"6cbf63edfaa1c72359cf64ca1985e87fa809537840938529ea3c0590a73406ee","wrapped":[204,215,139,58,179,234,117,250,213,92,57,253,8,65,70,4,74,182,229,140,64,134,70,1,186,70,82,6,149,175,135,181,84,91,66,78,197,35,97,186,17,246,51,37,139,21,50,251,153,85,124,249,80,7,57,174,237,213,253,83]};
+const settings = {"salt":[235,145,223,188,238,250,155,236,77,234,29,51,167,106,112,210,199,133,117,208,17,202,88,24,97,180,204,136,35,93,27,77],"iterations":600000,"id":"3988a4755dd890f2c485b8a9421df61dd4535a28d392e3a48a616b51e41b9a10","wrapped":[14,99,116,148,146,37,194,98,223,181,151,167,243,81,217,93,99,129,118,216,105,60,67,167,74,28,187,181,60,225,134,168,32,241,156,41,221,83,44,9,157,155,229,140,44,99,28,169,189,201,72,28,221,148,245,165,169,194,17,22]};
 const life = 24 * 60 * 60 * 1000;
 const types = {
   mp3: 'audio/mpeg',
   html: 'text/html; charset=utf-8', xml: 'application/xml; charset=utf-8', js: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
-  webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', ttf: 'font/ttf', otf: 'font/otf', ico: 'image/x-icon'
+  webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', ico: 'image/x-icon'
 };
-const policy = "default-src 'none'; script-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
+const policy = "default-src 'none'; script-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
 const headers = {
   'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Resource-Policy': 'same-origin'
