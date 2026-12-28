@@ -1,6 +1,6 @@
 'use strict';
-// The builder replaces SETTINGS with the public salt and the encrypted index ID.
-const settings = {"salt":[107,185,62,36,197,233,160,165,217,161,88,185,69,255,164,224,239,86,117,84,105,52,33,248,103,11,184,145,41,157,186,235],"iterations":600000,"id":"1faa21be562d3fb408a19c36e631b0f62923541a49f06dd8a5fa02cf19a24f95"};
+// Public salt, index ID and authenticated, encrypted data key.
+const settings = {"salt":[40,182,83,246,247,194,187,192,233,22,120,149,118,100,145,219,210,82,212,173,180,246,12,169,231,48,54,249,86,120,39,24],"iterations":600000,"id":"1faa21be562d3fb408a19c36e631b0f62923541a49f06dd8a5fa02cf19a24f95","wrapped":[15,38,93,183,18,38,136,238,2,255,8,200,153,6,37,205,84,92,43,215,69,164,8,208,8,60,173,89,166,35,37,253,232,55,240,49,118,157,24,42,153,21,69,154,44,253,81,195,254,232,15,83,227,104,4,66,15,40,75,115]};
 const life = 24 * 60 * 60 * 1000;
 const types = {
   html: 'text/html; charset=utf-8', xml: 'application/xml; charset=utf-8', js: 'text/javascript; charset=utf-8',
@@ -35,15 +35,23 @@ async function download(id) {
 async function unlock(password) {
   const generation = epoch;
   const material = await crypto.subtle.importKey('raw', utf8.encode(password), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: new Uint8Array(settings.salt),
+  const wrappingKey = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: new Uint8Array(settings.salt),
     iterations: settings.iterations, hash: 'SHA-256' }, material,
-    { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    { name: 'AES-GCM', length: 256 }, false, ['unwrapKey']);
+  const wrapped = new Uint8Array(settings.wrapped);
+  let key;
+  try {
+    key = await crypto.subtle.unwrapKey('raw', wrapped.subarray(12), wrappingKey, {
+      name: 'AES-GCM', iv: wrapped.subarray(0, 12), additionalData: utf8.encode('key-v1:' + settings.id)
+    }, { name: 'AES-GCM' }, false, ['decrypt']);
+  } catch (error) {
+    if (error.name === 'OperationError') return 'wrong';
+    throw error;
+  }
   const encrypted = await download(settings.id);
   const sum = new Uint8Array(await crypto.subtle.digest('SHA-256', encrypted));
   if (Array.from(sum, n => n.toString(16).padStart(2, '0')).join('') !== settings.id) throw Error('Bad index');
-  let raw;
-  try { raw = await decrypt(key, encrypted, 'index-v1'); }
-  catch { return 'wrong'; }
+  const raw = await decrypt(key, encrypted, 'index-v1');
   const table = JSON.parse(new TextDecoder().decode(raw));
   if (!table.files['/index.html'] || generation !== epoch) return 'locked';
   session = { key, table, end: Date.now() + life };
