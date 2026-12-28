@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>访问验证 · EVA 书籍备忘录</title>
+  <style>
+    * { box-sizing: border-box }
+    body {
+      margin: 0; padding: 24px 16px; min-height: 100vh; min-height: 100svh;
+      display: grid; place-items: center;
+      font: 16px/1.6 system-ui, "Microsoft YaHei", sans-serif;
+      color: #fff1dc; background-color: #11120f;
+      background-image: linear-gradient(#efa25708 1px, transparent 1px),
+        linear-gradient(90deg, #efa25708 1px, transparent 1px),
+        radial-gradient(ellipse at 50% 35%, #38201b, transparent 65%);
+      background-size: 48px 48px, 48px 48px, cover;
+    }
+    main {
+      width: min(100%, 440px); padding: clamp(24px, 6vw, 42px);
+      position: relative; border: 1px solid #764535;
+      background: #191814; box-shadow: 0 20px 80px #0006;
+    }
+    main::before {
+      content: ""; position: absolute; inset: 0 0 auto; height: 5px;
+      background: repeating-linear-gradient(135deg, #e89c51 0 7px, #271d17 7px 14px,
+        #a43b30 14px 21px, #271d17 21px 28px);
+    }
+    header { display: flex; align-items: center; gap: 18px; color: #efa257; font-size: 14px; letter-spacing: .12em }
+    header svg { width: 56px; height: 49px }
+    header span { flex: 1; height: 1px; background: #644333 }
+    h1 { margin: 24px 0 6px; font: 700 clamp(26px, 7vw, 36px)/1.3 Georgia, "Songti SC", SimSun, serif }
+    p { margin: 0; color: #cdbda9; font-size: 14px }
+    form { margin-top: 30px }
+    label { font-weight: 600; font-size: 15px }
+    input, button { width: 100%; min-height: 50px; font: inherit; border-radius: 3px; padding: 10px 14px }
+    input { margin: 8px 0 0; color: white; background: #0e100e; border: 1px solid #93725b }
+    input::placeholder { color: #a59c8e }
+    input:focus, button:focus-visible { outline: 2px solid #efa257; outline-offset: 3px }
+    [role=alert] { margin-top: 12px; color: #ff9990 }
+    [role=alert]:empty { display: none }
+    button {
+      margin-top: 22px; display: flex; justify-content: center; align-items: center; gap: 12px;
+      background: #efa257; color: #24170d; border: 0; font-weight: 700; cursor: pointer;
+    }
+    button:hover { background: #ffb672 }
+  button:disabled{opacity:.65;cursor:wait}p#notice{font-size:12px;margin-top:15px;color:#b7a390}</style>
+</head>
+<body>
+  <main>
+    <header><svg xmlns="http://www.w3.org/2000/svg" viewBox="937.7 404.1 147.3 128.1">
+  <!-- Hexagon and EVA 02 paths from ROG × EVA-02 product-bg-hive.svg. -->
+  <path fill="#170a09" fill-opacity=".88" d="M1047.2 530.2h-71.7l-35.8-62.1 35.8-62h71.7l35.8 62-35.8 62.1z"/>
+  <path fill="#ef463e" d="M1047.2 530.2h-71.7l-35.8-62.1 35.8-62h71.7l35.8 62-35.8 62.1z
+    m-69.8-3.2h67.9l34-58.8-34-58.8h-67.9l-34 58.8 34 58.8z"/>
+  <path fill="#ef463e"
+    d="M984.9 452v-17.6s-.2-1.4.6-2.1c.8-.7 7.4-7.3 7.4-7.3s.6-.6 1.9-.6h14v10.1h-3.8l-3.1 3V452h-17z
+    M1037.7 458.1v-23.7s.1-1.4-.6-2.1c-.7-.7-7.4-7.3-7.4-7.3s-.6-.6-1.9-.6h-14v10.1h3.8l3.1 3v20.7h17z
+    M992.9 462.4V461h-32v15.1h34v-1.3h-19.4c-.7 0-.8-.8-.8-.8v-4.3c0-.9.7-.8.7-.8h13.8v-1.5h-14c-.6 0-.6-.7-.6-.7v-3.5c0-.7.7-.7.7-.7h17.6z
+    M993.7 460.9l12.7 15.1h12.1l13.5-15.1h-4.7l-10 11.1s-.6.5-1.1-.1c-.6-.6-9-11-9-11h-13.5z
+    M1021.5 476.1l13.7-15.1h12l12.9 15.1h-13.5l-9.2-11s-.6-.5-1.1.1c-.5.6-9.9 10.9-9.9 10.9h-4.9z
+    M1008.1 478.7V493s.1 1-.4 1.5c-.6.4-5.3 3.5-5.3 3.5s-.6.5-.6.9v2.9s0 .6.4.6h5.9v9.6h-23.2v-21.4s0-.9 1-1.5c.9-.6 14.4-9.9 14.4-9.9s.7-.4 1.9-.4c1.2-.1 5.9-.1 5.9-.1z
+    M1013.9 478.7v11.4l16.4-11.4z
+    M1013.9 502.4h23.8v9.6h-23.8z"/>
+</svg>
+<span></span>访问验证</header>
+    <h1>EVA 书籍备忘录</h1>
+    <p>输入访问密码，在此浏览器中解密文章和图片。</p>
+    <form method="post">
+      <label for="password">访问密码</label>
+      <input id="password" disabled type="password" autocomplete="current-password"
+        required maxlength="128" placeholder="请输入访问密码" aria-describedby="error" autofocus>
+      <p id="error" role="alert">正在准备本地解密…</p>
+      <button type="submit" disabled>进入网站
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 12h17m-7-7 7 7-7 7"/>
+        </svg>
+      </button>
+    </form><p id="notice">密码只在本机使用。使用公共设备时，请在阅读后退出登录。</p><noscript>请允许 JavaScript 运行以解密内容。</noscript><script src="/login.js" defer></script>
+  </main>
+</body>
+</html>
