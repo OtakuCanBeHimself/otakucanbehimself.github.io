@@ -1,11 +1,11 @@
 'use strict';
 // Public salt, index ID and authenticated, encrypted data key.
-const settings = {"salt":[40,182,83,246,247,194,187,192,233,22,120,149,118,100,145,219,210,82,212,173,180,246,12,169,231,48,54,249,86,120,39,24],"iterations":600000,"id":"1faa21be562d3fb408a19c36e631b0f62923541a49f06dd8a5fa02cf19a24f95","wrapped":[15,38,93,183,18,38,136,238,2,255,8,200,153,6,37,205,84,92,43,215,69,164,8,208,8,60,173,89,166,35,37,253,232,55,240,49,118,157,24,42,153,21,69,154,44,253,81,195,254,232,15,83,227,104,4,66,15,40,75,115]};
+const settings = {"salt":[159,214,216,89,236,121,81,180,95,90,241,221,183,167,246,129,198,73,240,222,94,24,189,79,41,7,221,122,7,52,61,40],"iterations":600000,"id":"77bd1b08e83044befd048f0186ef2f2adc4d6bb3bd0d65bbdd010a902e1b6b67","wrapped":[47,253,197,86,79,73,107,22,108,238,182,146,236,81,100,46,17,53,228,184,194,253,194,224,62,48,3,10,84,222,59,52,206,200,45,124,60,48,131,4,120,248,228,213,36,207,58,84,88,85,164,127,205,211,128,175,232,99,89,135]};
 const life = 24 * 60 * 60 * 1000;
 const types = {
   html: 'text/html; charset=utf-8', xml: 'application/xml; charset=utf-8', js: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
-  webp: 'image/webp', ttf: 'font/ttf', otf: 'font/otf', ico: 'image/x-icon'
+  webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', ttf: 'font/ttf', otf: 'font/otf', ico: 'image/x-icon'
 };
 const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
 const headers = {
