@@ -1,13 +1,14 @@
 'use strict';
 // Public salt, index ID and authenticated, encrypted data key.
-const settings = {"salt":[159,214,216,89,236,121,81,180,95,90,241,221,183,167,246,129,198,73,240,222,94,24,189,79,41,7,221,122,7,52,61,40],"iterations":600000,"id":"77bd1b08e83044befd048f0186ef2f2adc4d6bb3bd0d65bbdd010a902e1b6b67","wrapped":[47,253,197,86,79,73,107,22,108,238,182,146,236,81,100,46,17,53,228,184,194,253,194,224,62,48,3,10,84,222,59,52,206,200,45,124,60,48,131,4,120,248,228,213,36,207,58,84,88,85,164,127,205,211,128,175,232,99,89,135]};
+const settings = {"salt":[74,210,32,20,255,150,158,170,9,200,157,65,235,56,128,125,27,190,186,101,222,133,191,42,102,60,101,79,251,3,86,129],"iterations":600000,"id":"b3f925ae6f6a32ee9899320f0e55bad126739008629542dfec176fddac2129a2","wrapped":[66,156,78,172,241,120,194,135,138,192,250,53,132,178,151,15,65,33,187,149,20,166,231,163,211,81,187,220,117,106,193,148,134,142,211,108,249,232,0,26,198,109,215,126,243,240,225,93,135,214,111,207,50,118,167,46,217,208,22,54]};
 const life = 24 * 60 * 60 * 1000;
 const types = {
+  mp3: 'audio/mpeg',
   html: 'text/html; charset=utf-8', xml: 'application/xml; charset=utf-8', js: 'text/javascript; charset=utf-8',
   css: 'text/css; charset=utf-8', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
   webp: 'image/webp', gif: 'image/gif', avif: 'image/avif', ttf: 'font/ttf', otf: 'font/otf', ico: 'image/x-icon'
 };
-const policy = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
+const policy = "default-src 'none'; script-src 'self'; media-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob:; connect-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'";
 const headers = {
   'Cache-Control': 'private, no-store', 'Referrer-Policy': 'no-referrer', 'X-Content-Type-Options': 'nosniff',
   'X-Robots-Tag': 'noindex, nofollow', 'Cross-Origin-Resource-Policy': 'same-origin'
@@ -90,6 +91,39 @@ async function part(id, offset, length) {
   return (await requests.get(id)).subarray(offset, offset + length);
 }
 
+async function readFile(current,path) {
+  const {files,packs} = current.table;
+  const chunks = await Promise.all(files[path].parts.map(([i, start, size]) => part(packs[i], start, size)));
+  return decrypt(current.key, new Uint8Array(await new Blob(chunks).arrayBuffer()), path);
+}
+
+async function audioResponse(request,current,path) {
+  // Range requests for a single song share one authenticated buffer for this session only.
+  if (current.track?.path !== path) current.track = {path, data:readFile(current,path)};
+  const track = current.track;
+  let data;
+  try { data = await track.data; }
+  catch (error) {
+    if (current.track === track) delete current.track;
+    throw error;
+  }
+  if (active() !== current) return new Response(null, {status:401,headers});
+  const size = data.byteLength;
+  const h = {...headers, 'Content-Type':types.mp3, 'Accept-Ranges':'bytes', 'Content-Length':String(size)};
+  if (request.method === 'HEAD') return new Response(null,{headers:h});
+  const range = request.headers?.get('Range');
+  if (!range) return new Response(data,{headers:h});
+  const m = /^bytes=(\d*)-(\d*)$/i.exec(range);
+  const start = m?.[1] ? Number(m[1]) : Math.max(0, size - Number(m?.[2] || 0));
+  const end = m?.[1] && m[2] ? Math.min(size-1,Number(m[2])) : size-1;
+  if (start > end) return new Response(null,{status:416,headers:{
+    ...h,'Content-Range':'bytes */'+size,'Content-Length':'0'
+  }});
+  h['Content-Range'] = 'bytes '+start+'-'+end+'/'+size;
+  h['Content-Length'] = String(end-start+1);
+  return new Response(data.slice(start,end+1),{status:206,headers:h});
+}
+
 async function route(request, url) {
   const navigation = request.mode === 'navigate';
   const current = active();
@@ -101,16 +135,15 @@ async function route(request, url) {
   }
   let path;
   try { path = decodeURIComponent(url.pathname); } catch { return new Response(null, { status: 400 }); }
-  const { files, packs } = current.table;
+  const { files } = current.table;
   if (!files[path]) path = path.replace(/\/?$/, '/index.html');
   if (!Object.hasOwn(files, path)) {
     if (navigation) return Response.redirect(self.location.origin + '/', 302);
     return new Response(null, { status: 404, headers });
   }
-  const { parts, gzip } = files[path];
-  const chunks = await Promise.all(parts.map(([index, offset, size]) => part(packs[index], offset, size)));
-  const bytes = new Uint8Array(await new Blob(chunks).arrayBuffer());
-  const plain = await decrypt(current.key, bytes, path);
+  if (path.endsWith('.mp3')) return audioResponse(request,current,path);
+  const { gzip } = files[path];
+  const plain = await readFile(current,path);
   if (active() !== current) return new Response(null, { status: 401, headers });
   const ext = path.split('.').pop();
   const responseHeaders = { ...headers, 'Content-Type': types[ext] || 'application/octet-stream' };
